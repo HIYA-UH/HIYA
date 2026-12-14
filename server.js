@@ -83,6 +83,67 @@ async function handleApi(request, response, pathname) {
     return sendJson(response, 200, { players });
   }
 
+  if (request.method === "POST" && pathname === "/api/payment-requests") {
+    const payment = await readBody(request);
+    if (!payment.fineId || !payment.roblox) {
+      return sendJson(response, 400, { error: "Потрібні fineId та roblox" });
+    }
+    const fines = readJson("fines.json");
+    const fine = fines.find(item => item.id === payment.fineId);
+    if (!fine) return sendJson(response, 404, { error: "Штраф не знайдено" });
+    if (fine.status === "paid") return sendJson(response, 400, { error: "Штраф уже сплачено" });
+
+    const requests = readJson("payment_requests.json");
+    const existing = requests.find(item =>
+      item.fineId === payment.fineId &&
+      item.roblox.toLowerCase() === payment.roblox.toLowerCase() &&
+      item.status === "pending"
+    );
+    if (existing) return sendJson(response, 200, { requests });
+
+    fine.status = "pending";
+    const newRequest = {
+      id: `pay-${Date.now()}`,
+      fineId: fine.id,
+      fineNumber: fine.number,
+      roblox: payment.roblox.trim(),
+      amount: fine.amount,
+      status: "pending",
+      createdAt: new Date().toISOString().slice(0, 10),
+      confirmedBy: null,
+      confirmedAt: null
+    };
+    requests.push(newRequest);
+    writeJson("fines.json", fines);
+    writeJson("payment_requests.json", requests);
+    return sendJson(response, 200, { requests });
+  }
+
+  if (request.method === "POST" && pathname === "/api/payment-confirm") {
+    const confirmation = await readBody(request);
+    if (!confirmation.requestId || !confirmation.confirmer) {
+      return sendJson(response, 400, { error: "Потрібні requestId та confirmer" });
+    }
+    const requests = readJson("payment_requests.json");
+    const paymentRequest = requests.find(item => item.id === confirmation.requestId);
+    if (!paymentRequest) return sendJson(response, 404, { error: "Заявку не знайдено" });
+    if (paymentRequest.status !== "pending") return sendJson(response, 400, { error: "Заявка вже опрацьована" });
+
+    paymentRequest.status = "confirmed";
+    paymentRequest.confirmedBy = confirmation.confirmer.trim();
+    paymentRequest.confirmedAt = new Date().toISOString();
+    const fines = readJson("fines.json");
+    const fine = fines.find(item => item.id === paymentRequest.fineId);
+    if (fine) {
+      fine.status = "paid";
+      fine.paidAt = paymentRequest.confirmedAt;
+      fine.confirmedBy = paymentRequest.confirmedBy;
+    }
+    writeJson("payment_requests.json", requests);
+    writeJson("fines.json", fines);
+    return sendJson(response, 200, { requests, fines });
+  }
+
   return sendJson(response, 404, { error: "API endpoint не знайдено" });
 }
 

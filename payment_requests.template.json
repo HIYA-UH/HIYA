@@ -1,0 +1,14 @@
+{
+  "example": {
+    "id": "pay-20261214-001",
+    "fineId": "fine-1",
+    "fineNumber": "ШТ-882-104",
+    "roblox": "PlayerName",
+    "amount": 1250,
+    "status": "pending",
+    "createdAt": "2026-12-14",
+    "confirmedBy": null,
+    "confirmedAt": null
+  },
+  "statuses": ["pending", "confirmed", "cancelled"]
+}

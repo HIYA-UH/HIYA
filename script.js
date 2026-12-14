@@ -17,6 +17,7 @@ const state = {
   vehicles: [],
   players: [],
   registeredVehicles: [],
+  paymentRequests: [],
   user: JSON.parse(localStorage.getItem("hiya-user") || "null")
 };
 
@@ -33,11 +34,13 @@ const icons = {
 async function loadLicenses() {
   try {
     const cacheBust = Date.now();
-    const [licensesRes, rolesRes, vehiclesRes, playersRes] = await Promise.all([
+    const [licensesRes, rolesRes, vehiclesRes, playersRes, finesRes, requestsRes] = await Promise.all([
       fetch(`licenses.json?t=${cacheBust}`),
       fetch(`roles.json?t=${cacheBust}`),
       fetch(`vehicles.json?t=${cacheBust}`),
-      fetch(`players.json?t=${cacheBust}`)
+      fetch(`players.json?t=${cacheBust}`),
+      fetch(`fines.json?t=${cacheBust}`),
+      fetch(`payment_requests.json?t=${cacheBust}`)
     ]);
     state.licenses = await licensesRes.json();
     state.roles = await rolesRes.json();
@@ -54,6 +57,8 @@ async function loadLicenses() {
       )
     ];
     state.players = await playersRes.json();
+    state.fines = await finesRes.json();
+    state.paymentRequests = await requestsRes.json();
     const localPlayers = JSON.parse(localStorage.getItem("hiya-local-players") || "null");
     if (Array.isArray(localPlayers)) {
       localPlayers.forEach(player => {
@@ -80,6 +85,8 @@ function money(value) {
 function updateBadges() {
   document.getElementById("finesBadge").textContent = state.fines.filter(x => x.status !== "paid").length;
   document.getElementById("debtsBadge").textContent = state.debtList?.length ?? state.debts.filter(x => x.status !== "paid").length;
+  const badge = document.getElementById("paymentRequestsBadge");
+  if (badge) badge.textContent = state.paymentRequests.filter(x => x.status === "pending").length;
 }
 
 function hasRole(permission) {
@@ -123,6 +130,7 @@ function navTo(view) {
   if (view === "vehicles") renderVehicles();
   if (view === "registry" && hasRole("database")) renderRegistry();
   if (view === "admin" && hasRole("all")) renderAdmin();
+  if (view === "payments" && (hasRole("fines") || hasRole("all"))) renderPaymentRequests();
   updateRoleNavigation();
   updateBadges();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -130,7 +138,7 @@ function navTo(view) {
 
 function renderLocation() {
   const view = window.location.hash.slice(1) || "home";
-  navTo(["home", "fines", "debts", "licenses", "vehicles", "registry", "admin"].includes(view) ? view : "home");
+  navTo(["home", "fines", "debts", "licenses", "vehicles", "registry", "admin", "payments"].includes(view) ? view : "home");
 }
 
 function renderHome() {
@@ -194,7 +202,7 @@ function renderPayments(type) {
     </div>
     <div class="toolbar">
       <input class="search" id="searchInput" type="search" placeholder="Пошук за назвою або номером">
-      <select class="filter" id="statusFilter"><option value="all">Усі статуси</option><option value="unpaid">До сплати</option><option value="paid">Сплачено</option></select>
+      <select class="filter" id="statusFilter"><option value="all">Усі статуси</option><option value="unpaid">До сплати</option><option value="pending">Очікує НПУ</option><option value="paid">Сплачено</option></select>
     </div>
     <div class="list" id="paymentList"></div>`;
   const list = document.getElementById("paymentList");
@@ -212,7 +220,9 @@ function renderPayments(type) {
         <div class="item-meta"><strong class="amount">${money(item.amount)}</strong><small>${item.date}</small></div>
         ${item.status === "paid"
           ? '<span class="status paid">Сплачено</span>'
-          : `<button class="pay-button" type="button" data-pay="${item.id}" data-type="${type}">Сплатити</button>`}
+          : item.status === "pending"
+            ? '<span class="status">Очікує НПУ</span>'
+            : `<button class="pay-button" type="button" data-pay="${item.id}" data-type="${type}">${isFines ? "Подаю заяву" : "Сплатити"}</button>`}
       </article>`).join("") : '<div class="item"><div></div><div class="item-name"><strong>Нічого не знайдено</strong><small>Спробуйте змінити фільтр</small></div></div>';
   };
   document.getElementById("searchInput").addEventListener("input", draw);
@@ -303,6 +313,72 @@ function renderRegistry() {
   };
   document.getElementById("registrySearch").addEventListener("input", draw);
   draw();
+}
+
+function renderPaymentRequests() {
+  const localRequests = JSON.parse(localStorage.getItem("hiya-payment-requests") || "null");
+  if (Array.isArray(localRequests)) {
+    localRequests.forEach(request => {
+      if (!state.paymentRequests.some(item => item.id === request.id)) {
+        state.paymentRequests.push(request);
+      }
+    });
+  }
+  app.innerHTML = `
+    <div class="page-head">
+      <div><p class="eyebrow">НПУ · Підтвердження</p><h1>Заявки на оплату штрафів</h1></div>
+    </div>
+    <div class="registry-list" id="paymentRequestList"></div>`;
+
+  const requests = state.paymentRequests.filter(item => item.status === "pending");
+  document.getElementById("paymentRequestList").innerHTML = requests.length ? requests.map(request => {
+    const fine = state.fines.find(item => item.id === request.fineId);
+    const player = state.players.find(item => item.roblox.toLowerCase() === request.roblox.toLowerCase());
+    return `
+      <article class="registry-card">
+        <div class="registry-player">
+          <div class="avatar">${initialsFor(player?.displayName || request.roblox)}</div>
+          <div><strong>${player?.displayName || request.roblox}</strong><small>@${request.roblox} · ${fine?.number || request.fineNumber}</small></div>
+          <span class="status">${money(request.amount)}</span>
+        </div>
+        <div class="modal-actions" style="margin-top:14px">
+          <button class="secondary" type="button" data-reject-payment="${request.id}">Відхилити</button>
+          <button class="primary" type="button" data-confirm-payment="${request.id}">Оплату отримано</button>
+        </div>
+      </article>`;
+  }).join("") : '<div class="empty-state">Немає заявок для підтвердження</div>';
+
+  document.querySelectorAll("[data-confirm-payment]").forEach(button => {
+    button.onclick = () => confirmPaymentRequest(button.dataset.confirmPayment);
+  });
+  document.querySelectorAll("[data-reject-payment]").forEach(button => {
+    button.onclick = () => rejectPaymentRequest(button.dataset.rejectPayment);
+  });
+  updateBadges();
+}
+
+function confirmPaymentRequest(requestId) {
+  fetch("/api/payment-confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requestId, confirmer: state.user?.roblox || "" })
+  }).then(response => response.json()).then(result => {
+    state.paymentRequests = result.requests;
+    state.fines = result.fines;
+    renderPaymentRequests();
+    showToast("Оплату підтверджено");
+  }).catch(() => showToast("Не вдалося підтвердити оплату"));
+}
+
+function rejectPaymentRequest(requestId) {
+  const request = state.paymentRequests.find(item => item.id === requestId);
+  if (!request) return;
+  request.status = "cancelled";
+  const fine = state.fines.find(item => item.id === request.fineId);
+  if (fine) fine.status = "unpaid";
+  localStorage.setItem("hiya-payment-requests", JSON.stringify(state.paymentRequests));
+  renderPaymentRequests();
+  showToast("Заявку відхилено");
 }
 
 function initialsFor(name) {
@@ -494,18 +570,53 @@ function openPayment(id, type) {
   const items = type === "fines" ? state.fines : state.debts;
   const item = items.find(x => x.id === id);
   if (!item) return;
+  const fineFlow = type === "fines";
   modalContent.innerHTML = `
-    <p class="eyebrow">Оплата</p>
+    <p class="eyebrow">${fineFlow ? "Оплата в Emergency Hamburg" : "Оплата"}</p>
     <h2 id="modalTitle">${item.title}</h2>
     <p>Рахунок ${item.number}</p>
+    ${fineFlow ? '<p>Спочатку сплатіть точну суму працівнику НПУ в грі. Після отримання коштів працівник підтвердить оплату на сайті.</p>' : ""}
     <div class="modal-summary"><span>До сплати</span><strong>${money(item.amount)}</strong></div>
     <div class="modal-actions">
       <button class="secondary" type="button" id="cancelPayment">Скасувати</button>
-      <button class="primary" type="button" id="confirmPayment">Сплатити</button>
+      <button class="primary" type="button" id="confirmPayment">${fineFlow ? "Створити заяву" : "Сплатити"}</button>
     </div>`;
   backdrop.hidden = false;
   document.getElementById("cancelPayment").onclick = closeModal;
   document.getElementById("confirmPayment").onclick = () => {
+    if (fineFlow) {
+      if (!state.user) {
+        showToast("Для заявки потрібно увійти");
+        return;
+      }
+      fetch("/api/payment-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fineId: item.id, roblox: state.user.roblox })
+      }).then(response => response.json()).then(result => {
+        state.paymentRequests = result.requests;
+        item.status = "pending";
+        closeModal();
+        navTo("fines");
+        showToast("Заяву очікує підтвердження працівника НПУ");
+      }).catch(() => {
+        state.paymentRequests.push({
+          id: `pay-${Date.now()}`,
+          fineId: item.id,
+          fineNumber: item.number,
+          roblox: state.user.roblox,
+          amount: item.amount,
+          status: "pending",
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        localStorage.setItem("hiya-payment-requests", JSON.stringify(state.paymentRequests));
+        item.status = "pending";
+        closeModal();
+        navTo("fines");
+        showToast("Заявка збережена локально");
+      });
+      return;
+    }
     item.status = "paid";
     localStorage.setItem(type === "fines" ? "rp-fines" : "rp-debt", JSON.stringify(items));
     closeModal();
