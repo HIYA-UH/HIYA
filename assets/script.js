@@ -385,10 +385,25 @@ function initialsFor(name) {
   return name.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
+function exportPlayersJson() {
+  const content = JSON.stringify(state.players, null, 2) + "\n";
+  const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "players.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast("Завантажено оновлений players.json");
+}
+
 function renderAdmin() {
   app.innerHTML = `
     <div class="page-head">
       <div><p class="eyebrow">Адміністратор</p><h1>Керування ролями</h1></div>
+      <button class="pay-button" type="button" id="exportPlayersButton">Експорт players.json</button>
     </div>
     <div class="admin-list">
       ${state.players.map(player => `
@@ -400,6 +415,7 @@ function renderAdmin() {
         </article>`).join("") || '<div class="empty-state">Додайте гравців у data/players.json або через реєстрацію</div>'}
     </div>`;
 
+  document.getElementById("exportPlayersButton").onclick = exportPlayersJson;
   document.querySelectorAll(".role-select").forEach(select => {
     select.onchange = () => {
       fetch("/api/roles", {
@@ -521,7 +537,10 @@ function setupAuth() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state.user)
-    }).then(response => response.json()).then(result => {
+    }).then(async response => {
+      if (!response.ok) throw new Error("local-api-unavailable");
+      return response.json();
+    }).then(result => {
       state.players = result.players;
       localStorage.setItem("hiya-user", JSON.stringify(state.user));
       authScreen.classList.add("hidden");
