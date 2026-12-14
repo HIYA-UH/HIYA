@@ -1,4 +1,5 @@
 .copilot/
 node_modules/
 *.log
+auth.json
 

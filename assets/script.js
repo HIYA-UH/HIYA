@@ -513,16 +513,30 @@ function setupAuth() {
 
   document.getElementById("loginForm").onsubmit = event => {
     event.preventDefault();
-    const roblox = new FormData(event.currentTarget).get("roblox").trim();
-    if (!roblox) return;
-    state.user = state.players.find(player => player.roblox.toLowerCase() === roblox.toLowerCase()) || {
-      roblox, displayName: roblox, rpAge: 18, role: "citizen"
-    };
-    localStorage.setItem("hiya-user", JSON.stringify(state.user));
-    authScreen.classList.add("hidden");
-    updateProfile();
-    updateRoleNavigation();
-    renderLocation();
+    const data = new FormData(event.currentTarget);
+    const roblox = data.get("roblox").trim();
+    const password = data.get("password");
+    if (!roblox || password.length < 8) return;
+    if (location.hostname.includes("github.io")) {
+      showToast("Вхід доступний лише на захищеному локальному сервері");
+      return;
+    }
+    fetch("/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ roblox, password })
+    }).then(async response => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Помилка входу");
+      state.user = result.user;
+      localStorage.setItem("hiya-user", JSON.stringify(state.user));
+      authScreen.classList.add("hidden");
+      updateProfile();
+      updateRoleNavigation();
+      renderLocation();
+      showToast("Вхід виконано");
+    }).catch(error => showToast(error.message || "Невірні дані входу"));
   };
 
   document.getElementById("registerForm").onsubmit = event => {
@@ -531,8 +545,13 @@ function setupAuth() {
     const roblox = data.get("roblox").trim();
     const displayName = data.get("displayName").trim();
     const rpAge = Number(data.get("rpAge"));
-    if (!roblox || !displayName || rpAge < 16) return;
-    state.user = { roblox, displayName, rpAge, role: "citizen", createdAt: new Date().toISOString().slice(0, 10) };
+    const password = data.get("password");
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(roblox) || displayName.length < 2 || rpAge < 16 || password.length < 8) return;
+    if (location.hostname.includes("github.io")) {
+      showToast("Реєстрація доступна лише на захищеному сервері");
+      return;
+    }
+    state.user = { roblox, displayName, rpAge, role: "citizen", password, createdAt: new Date().toISOString().slice(0, 10) };
     fetch("/api/players", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -548,21 +567,30 @@ function setupAuth() {
       updateRoleNavigation();
       renderLocation();
       showToast("Гравця додано до players.json");
-    }).catch(() => {
-      if (!state.players.some(item => item.roblox.toLowerCase() === state.user.roblox.toLowerCase())) {
-        state.players.push(state.user);
-      }
-      localStorage.setItem("hiya-local-players", JSON.stringify(state.players));
-      localStorage.setItem("hiya-user", JSON.stringify(state.user));
-      authScreen.classList.add("hidden");
-      updateProfile();
-      updateRoleNavigation();
-      renderLocation();
-      showToast("Гравця збережено локально; для JSON використовуйте сервер");
-    });
+    }).catch(error => showToast(error.message || "Не вдалося зареєструвати гравця"));
   };
 
-  if (state.user) authScreen.classList.add("hidden");
+  if (location.hostname.includes("github.io")) {
+    state.user = null;
+    localStorage.removeItem("hiya-user");
+  } else {
+    fetch("/api/session", { credentials: "same-origin" })
+      .then(response => response.json())
+      .then(result => {
+        if (result.user) {
+          state.user = result.user;
+          localStorage.setItem("hiya-user", JSON.stringify(state.user));
+          authScreen.classList.add("hidden");
+          updateProfile();
+          updateRoleNavigation();
+          renderLocation();
+        } else {
+          state.user = null;
+          localStorage.removeItem("hiya-user");
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 function updateProfile() {

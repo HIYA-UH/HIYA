@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; connect-src 'self'">
   <title>HIYA — державні послуги RP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -93,6 +94,7 @@
       </div>
       <form id="loginForm" class="auth-form">
         <label>Юзернейм Roblox<input name="roblox" placeholder="Наприклад: PlayerName" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
         <button class="auth-submit" type="submit">Увійти в HIYA</button>
       </form>
       <form id="registerForm" class="auth-form" hidden>
@@ -101,6 +103,7 @@
           <label>РП-вік<input name="rpAge" type="number" min="16" max="100" placeholder="18" required></label>
         </div>
         <label>Ім’я персонажа<input name="displayName" placeholder="Ім’я та прізвище" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
         <button class="auth-submit" type="submit">Створити обліковий запис</button>
       </form>
     </div>
