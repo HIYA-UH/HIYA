@@ -35,12 +35,12 @@ async function loadLicenses() {
   try {
     const cacheBust = Date.now();
     const [licensesRes, rolesRes, vehiclesRes, playersRes, finesRes, requestsRes] = await Promise.all([
-      fetch(`licenses.json?t=${cacheBust}`),
-      fetch(`roles.json?t=${cacheBust}`),
-      fetch(`vehicles.json?t=${cacheBust}`),
-      fetch(`players.json?t=${cacheBust}`),
-      fetch(`fines.json?t=${cacheBust}`),
-      fetch(`payment_requests.json?t=${cacheBust}`)
+      fetch(`data/licenses.json?t=${cacheBust}`),
+      fetch(`data/roles.json?t=${cacheBust}`),
+      fetch(`data/vehicles.json?t=${cacheBust}`),
+      fetch(`data/players.json?t=${cacheBust}`),
+      fetch(`data/fines.json?t=${cacheBust}`),
+      fetch(`data/payment_requests.json?t=${cacheBust}`)
     ]);
     state.licenses = await licensesRes.json();
     state.roles = await rolesRes.json();
@@ -245,7 +245,7 @@ function renderLicenses() {
             <p>Дійсна до</p><strong>${formatDate(item.expires)}</strong>
             <p><span class="status active">Дійсна</span></p>
           </div>
-        </article>`).join("") : '<div class="item"><div></div><div class="item-name"><strong>Ліцензії не знайдено</strong><small>Додайте записи до licenses.json</small></div></div>'}
+        </article>`).join("") : '<div class="item"><div></div><div class="item-name"><strong>Ліцензії не знайдено</strong><small>Додайте записи до data/licenses.json</small></div></div>'}
     </div>`;
 }
 
@@ -397,7 +397,7 @@ function renderAdmin() {
           <select class="filter role-select" data-role-roblox="${player.roblox}">
             ${state.roles.map(role => `<option value="${role.id}" ${player.role === role.id ? "selected" : ""}>${role.name}</option>`).join("")}
           </select>
-        </article>`).join("") || '<div class="empty-state">Додайте гравців у players.json або через реєстрацію</div>'}
+        </article>`).join("") || '<div class="empty-state">Додайте гравців у data/players.json або через реєстрацію</div>'}
     </div>`;
 
   document.querySelectorAll(".role-select").forEach(select => {

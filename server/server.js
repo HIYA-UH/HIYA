@@ -2,7 +2,8 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const root = __dirname;
+const root = path.resolve(__dirname, "..");
+const dataRoot = path.join(root, "data");
 const port = Number(process.env.PORT || 4173);
 
 function sendJson(response, status, value) {
@@ -14,11 +15,11 @@ function sendJson(response, status, value) {
 }
 
 function readJson(fileName) {
-  return JSON.parse(fs.readFileSync(path.join(root, fileName), "utf8"));
+  return JSON.parse(fs.readFileSync(path.join(dataRoot, fileName), "utf8"));
 }
 
 function writeJson(fileName, value) {
-  fs.writeFileSync(path.join(root, fileName), JSON.stringify(value, null, 2) + "\n", "utf8");
+  fs.writeFileSync(path.join(dataRoot, fileName), JSON.stringify(value, null, 2) + "\n", "utf8");
 }
 
 function readBody(request) {

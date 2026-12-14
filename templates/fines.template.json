@@ -1,0 +1,13 @@
+{
+  "_template": "Додайте штраф у масив data/fines.json",
+  "example": {
+    "id": "fine-4",
+    "title": "Назва порушення",
+    "number": "ШТ-000-000",
+    "date": "14 грудня 2026",
+    "amount": 1000,
+    "status": "unpaid",
+    "roblox": ""
+  },
+  "statuses": ["unpaid", "pending", "paid"]
+}

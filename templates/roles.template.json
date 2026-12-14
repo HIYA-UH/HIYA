@@ -1,0 +1,9 @@
+{
+  "_template": "Додайте роль у масив data/roles.json",
+  "example": {
+    "id": "citizen",
+    "name": "Громадянин",
+    "permissions": ["payments", "licenses", "vehicles"]
+  },
+  "availableRoles": ["citizen", "npu", "sbu", "admin"]
+}
