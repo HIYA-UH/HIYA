@@ -1,0 +1,11 @@
+{
+  "_template": "Скопіюйте об'єкт example у масив players.json",
+  "example": {
+    "roblox": "PlayerName",
+    "displayName": "Ім’я Прізвище",
+    "rpAge": 18,
+    "role": "citizen",
+    "createdAt": "2026-12-14"
+  },
+  "roles": ["citizen", "npu", "sbu", "admin"]
+}

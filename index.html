@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HIYA — державні послуги RP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="topline"></div>
+  <header class="header">
+    <a class="brand" href="#" data-view="home" aria-label="На головну">
+      <span class="brand-mark">HIYA</span>
+      <span class="brand-sub">RP</span>
+    </a>
+    <div class="header-actions">
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Змінити тему" title="Змінити тему">
+        <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+        <span class="theme-knob"></span>
+      </button>
+      <button class="profile-button" type="button" id="profileButton" aria-expanded="false">
+      <span class="avatar" id="profileAvatar">АК</span>
+      <span class="profile-copy">
+        <strong id="profileName">Андрій Коваленко</strong>
+        <small id="profileRole">Громадянин RP</small>
+      </span>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar" aria-label="Головне меню">
+      <nav class="nav">
+        <button class="nav-item active" type="button" data-view="home">
+          <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg>
+          <span>Головна</span>
+        </button>
+        <button class="nav-item" type="button" data-view="fines">
+          <svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10 7h4M10 11h4M10 15h4"/></svg>
+          <span>Штрафи</span>
+          <b class="nav-badge" id="finesBadge">3</b>
+        </button>
+        <button class="nav-item" type="button" data-view="debts">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 10h16M8 14h3"/></svg>
+          <span>Борги</span>
+          <b class="nav-badge" id="debtsBadge">2</b>
+        </button>
+        <button class="nav-item" type="button" data-view="licenses">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/></svg>
+          <span>Ліцензії</span>
+        </button>
+        <button class="nav-item" type="button" data-view="vehicles">
+          <svg viewBox="0 0 24 24"><path d="M3 16l2-6h14l2 6v4h-3v-2H6v2H3v-4zM7 10l1-3h8l1 3M6 14h12"/></svg>
+          <span>Мої авто</span>
+        </button>
+        <button class="nav-item restricted-role" type="button" data-view="registry" data-required-role="database">
+          <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>
+          <span>База даних</span>
+        </button>
+        <button class="nav-item restricted-role" type="button" data-view="admin" data-required-role="all">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7M19 3l2 2-2 2M21 5h-4"/></svg>
+          <span>Адмінка</span>
+        </button>
+      </nav>
+    </aside>
+
+    <section class="content" id="app"></section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" type="button" id="modalClose" aria-label="Закрити">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand"><span>HIYA</span><small>Система державних послуг RP</small></div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" type="button" data-auth-tab="login">Вхід</button>
+        <button class="auth-tab" type="button" data-auth-tab="register">Реєстрація</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <label>Юзернейм Roblox<input name="roblox" placeholder="Наприклад: PlayerName" required></label>
+        <button class="auth-submit" type="submit">Увійти в HIYA</button>
+      </form>
+      <form id="registerForm" class="auth-form" hidden>
+        <div class="form-grid">
+          <label>Юзернейм Roblox<input name="roblox" placeholder="PlayerName" required></label>
+          <label>РП-вік<input name="rpAge" type="number" min="16" max="100" placeholder="18" required></label>
+        </div>
+        <label>Ім’я персонажа<input name="displayName" placeholder="Ім’я та прізвище" required></label>
+        <button class="auth-submit" type="submit">Створити обліковий запис</button>
+      </form>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

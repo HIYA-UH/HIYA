@@ -1,0 +1,13 @@
+{
+  "_template": "Додайте об'єкт у licenses.json вручну",
+  "example": {
+    "id": "license-firearms-PlayerName",
+    "roblox": "PlayerName",
+    "name": "Ліцензія на зброю",
+    "holder": "Ім’я Прізвище",
+    "number": "ЗБ-000001",
+    "issued": "2026-12-14",
+    "expires": "2027-12-14",
+    "status": "active"
+  }
+}

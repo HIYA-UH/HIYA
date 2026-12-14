@@ -1,0 +1,4 @@
+.copilot/
+node_modules/
+*.log
+

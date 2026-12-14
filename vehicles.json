@@ -1,0 +1,20 @@
+{
+  "catalog": [
+    { "name": "Volkswagen Passat / Wolfsburg Handel", "price": "9 000 €", "category": "Седан", "gamepass": false },
+    { "name": "Volkswagen Touran / Wolfsburg Karen", "price": "22 000 €", "category": "Мінівен", "gamepass": false },
+    { "name": "Audi S5 / Avantismo S5", "price": "15 000 €", "category": "Купе", "gamepass": false },
+    { "name": "Audi R8 / Avantismo R8", "price": "195 000 €", "category": "Суперкар", "gamepass": false },
+    { "name": "BMW X3 / BKM X3", "price": "220 000 €", "category": "Позашляховик", "gamepass": false },
+    { "name": "BMW M2 G87 / BKM M2", "price": "162 000 €", "category": "Купе", "gamepass": false },
+    { "name": "Mercedes E-Class Estate / Stuttgart Executive", "price": "54 000 €", "category": "Універсал", "gamepass": false },
+    { "name": "Mercedes G-Class / Stuttgart Landschaft", "price": "170 000 €", "category": "Позашляховик", "gamepass": false },
+    { "name": "Porsche 911 / Ferdinand 911", "price": "290 000 €", "category": "Спорткар", "gamepass": false },
+    { "name": "Porsche Taycan / Ferdinand Vivo", "price": "440 000 €", "category": "Електрокар", "gamepass": true },
+    { "name": "Lamborghini Aventador / Silhouette Carbon", "price": "550 000 €", "category": "Суперкар", "gamepass": false },
+    { "name": "Tesla Model S / Celestial", "price": "128 000 €", "category": "Електроседан", "gamepass": true },
+    { "name": "Dodge Charger Hellcat / Bullhorn Prancer", "price": "330 000 €", "category": "Седан", "gamepass": false },
+    { "name": "Bentley Continental GT / Mauntley National GT", "price": "730 000 €", "category": "Купе", "gamepass": false },
+    { "name": "Bugatti Chiron / Strugatti Ettore", "price": "1 000 000 €", "category": "Суперкар", "gamepass": false }
+  ],
+  "registered": []
+}

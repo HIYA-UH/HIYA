@@ -1,0 +1,6 @@
+[
+  { "id": "citizen", "name": "Громадянин", "permissions": ["payments", "licenses", "vehicles"] },
+  { "id": "npu", "name": "НПУ", "permissions": ["database", "licenses", "vehicles", "fines"] },
+  { "id": "sbu", "name": "СБУ", "permissions": ["database", "licenses", "vehicles"] },
+  { "id": "admin", "name": "Адміністратор", "permissions": ["all"] }
+]

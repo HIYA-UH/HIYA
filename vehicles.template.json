@@ -1,0 +1,10 @@
+{
+  "_template": "Новий запис реєстрації додається в registered",
+  "example": {
+    "roblox": "PlayerName",
+    "model": "Volkswagen Passat / Wolfsburg Handel",
+    "plate": "HH-RP 1024",
+    "game": "Emergency Hamburg",
+    "registeredAt": "2026-12-14"
+  }
+}
